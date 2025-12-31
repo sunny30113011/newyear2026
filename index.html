@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Happy New Year 2026</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<style>
+:root{
+  --neon:#00eaff;
+  --gold:#ffd700;
+  --glass:rgba(255,255,255,0.08);
+}
+
+html,body{
+  margin:0;
+  height:100%;
+  overflow:hidden;
+  font-family:'Poppins','Segoe UI',sans-serif;
+  background:
+    radial-gradient(circle at 20% 20%, #1b2a4e, transparent 40%),
+    radial-gradient(circle at 80% 30%, #3b1d5a, transparent 45%),
+    radial-gradient(circle at bottom, #020024, #000 60%);
+}
+
+/* ===== CINEMATIC LIGHT ORBS ===== */
+body::before, body::after{
+  content:"";
+  position:absolute;
+  width:600px;
+  height:600px;
+  border-radius:50%;
+  filter:blur(120px);
+  opacity:0.35;
+  animation:orbMove 18s linear infinite;
+}
+
+body::before{
+  background:#00eaff;
+  top:-200px;
+  left:-200px;
+}
+
+body::after{
+  background:#ff00cc;
+  bottom:-250px;
+  right:-250px;
+  animation-delay:9s;
+}
+
+@keyframes orbMove{
+  0%{transform:translate(0,0)}
+  50%{transform:translate(120px,80px)}
+  100%{transform:translate(0,0)}
+}
+
+/* ===== CONTENT ===== */
+#text{
+  position:absolute;
+  inset:0;
+  display:flex;
+  flex-direction:column;
+  justify-content:center;
+  align-items:center;
+  text-align:center;
+  z-index:5;
+  padding:20px;
+}
+
+/* TITLES */
+h1{
+  font-size:clamp(2.6rem,7vw,4.8rem);
+  letter-spacing:6px;
+  margin:0;
+  color:white;
+  text-transform:uppercase;
+  text-shadow:
+    0 0 18px var(--neon),
+    0 0 45px #0044ff;
+  animation:float 4s ease-in-out infinite;
+}
+
+h2{
+  margin:12px 0 25px;
+  font-size:clamp(2.6rem,8vw,5.5rem);
+  color:var(--gold);
+  text-shadow:
+    0 0 22px var(--gold),
+    0 0 45px orange;
+}
+
+/* TIMER */
+#timer{
+  display:flex;
+  gap:14px;
+  flex-wrap:wrap;
+  justify-content:center;
+}
+
+.time-box{
+  min-width:85px;
+  padding:16px;
+  border-radius:18px;
+  background:var(--glass);
+  backdrop-filter:blur(16px);
+  border:1px solid rgba(255,255,255,0.18);
+  box-shadow:
+    0 0 30px rgba(0,234,255,0.3),
+    inset 0 0 25px rgba(255,255,255,0.06);
+}
+
+.time-box span{
+  display:block;
+  font-size:1.7rem;
+  font-weight:700;
+}
+
+.time-box small{
+  font-size:.7rem;
+  letter-spacing:1px;
+  opacity:.8;
+  text-transform:uppercase;
+}
+
+/* FLOAT */
+@keyframes float{
+  0%,100%{transform:translateY(0)}
+  50%{transform:translateY(-20px)}
+}
+
+canvas{
+  position:absolute;
+  inset:0;
+}
+</style>
+</head>
+
+<body>
+
+<div id="text">
+  <h1>Happy New Year</h1>
+  <h2 id="yearText">2026 ✨</h2>
+
+  <div id="timer">
+    <div class="time-box"><span id="days">00</span><small>Days</small></div>
+    <div class="time-box"><span id="hours">00</span><small>Hours</small></div>
+    <div class="time-box"><span id="minutes">00</span><small>Minutes</small></div>
+    <div class="time-box"><span id="seconds">00</span><small>Seconds</small></div>
+  </div>
+</div>
+
+<canvas id="canvas"></canvas>
+
+<script>
+/* ===== CANVAS ===== */
+const canvas=document.getElementById("canvas");
+const ctx=canvas.getContext("2d");
+function resize(){
+  canvas.width=innerWidth;
+  canvas.height=innerHeight;
+}
+resize(); addEventListener("resize",resize);
+
+/* ===== PARTICLES ===== */
+class Particle{
+  constructor(x,y,power,color){
+    this.x=x; this.y=y;
+    this.a=Math.random()*Math.PI*2;
+    this.s=Math.random()*power+2;
+    this.l=140;
+    this.c=color;
+  }
+  update(){
+    this.x+=Math.cos(this.a)*this.s;
+    this.y+=Math.sin(this.a)*this.s;
+    this.l--;
+  }
+  draw(){
+    ctx.beginPath();
+    ctx.arc(this.x,this.y,2,0,Math.PI*2);
+    ctx.fillStyle=this.c;
+    ctx.fill();
+  }
+}
+
+let particles=[], shake=0, zoom=1;
+
+function explode(x,y,power=6,count=140){
+  const colors=["#ff004c","#00eaff","#ffd700","#9d4edd"];
+  for(let i=0;i<count;i++)
+    particles.push(new Particle(x,y,power,colors[Math.random()*colors.length|0]));
+  shake=22; zoom=1.06;
+}
+
+/* ===== ANIMATION ===== */
+function animate(){
+  ctx.setTransform(1,0,0,1,0,0);
+  ctx.clearRect(0,0,canvas.width,canvas.height);
+
+  ctx.translate((Math.random()-.5)*shake,(Math.random()-.5)*shake);
+  ctx.scale(zoom,zoom);
+
+  ctx.fillStyle="rgba(0,0,0,.25)";
+  ctx.fillRect(0,0,canvas.width,canvas.height);
+
+  particles.forEach((p,i)=>{
+    p.update(); p.draw();
+    if(p.l<=0) particles.splice(i,1);
+  });
+
+  shake*=.9;
+  zoom+=(1-zoom)*.12;
+  requestAnimationFrame(animate);
+}
+animate();
+
+/* RANDOM FIREWORKS */
+setInterval(()=>explode(Math.random()*canvas.width,Math.random()*canvas.height*.6),850);
+
+/* COUNTDOWN */
+const target=new Date("Jan 1, 2026 00:00:00").getTime();
+let done=false;
+setInterval(()=>{
+  const now=Date.now();
+  const diff=Math.max(target-now,0);
+  days.textContent=Math.floor(diff/86400000);
+  hours.textContent=Math.floor(diff/3600000%24);
+  minutes.textContent=Math.floor(diff/60000%60);
+  seconds.textContent=Math.floor(diff/1000%60);
+
+  if(diff===0 && !done){
+    done=true;
+    timer.style.display="none";
+    yearText.textContent="🎆 2026 🎆";
+    for(let i=0;i<8;i++)
+      setTimeout(()=>explode(canvas.width/2,canvas.height/2,14,420),i*220);
+  }
+},1000);
+</script>
+
+</body>
+</html>
